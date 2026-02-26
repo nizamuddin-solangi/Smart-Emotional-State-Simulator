@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura | Smart Emotional Simulator</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Phosphor Icons (Premium Icon Set) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Advanced Dynamic Background -->
+    <div class="ambient-background">
+        <div class="orb orb-primary" id="bg-orb-1"></div>
+        <div class="orb orb-secondary" id="bg-orb-2"></div>
+        <div class="orb orb-accent" id="bg-orb-3"></div>
+        <div class="noise-overlay"></div>
+    </div>
+
+    <div class="app-wrapper">
+        <!-- Top Navigation -->
+        <nav class="premium-nav">
+            <div class="nav-brand">
+                <div class="brand-logo">
+                    <i class="ph-fill ph-aperture"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>Smart Emotional State Simulator</h1>
+                    <span class="version-tag">Tournament Edition</span>
+                </div>
+            </div>
+
+            <div class="nav-metrics">
+                <div class="metric-pill" id="ai-prediction">
+                    <i class="ph-fill ph-sparkle spark-icon"></i>
+                    <div class="pill-content">
+                        <span class="pill-label">Neural Trend</span>
+                        <span class="pill-value text">Analyzing...</span>
+                    </div>
+                </div>
+                <button class="icon-button" id="theme-toggle" title="Switch Theme">
+                    <i class="ph ph-moon-stars"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Dashboard Canvas -->
+        <main class="dashboard-canvas">
+
+            <!-- Left Column: Core Status -->
+            <div class="col-status">
+                <div class="premium-card hero-card">
+                    <div class="card-glow"></div>
+                    <div class="card-header-slim">
+                        <span>Current Resonance</span>
+                        <i class="ph ph-info"></i>
+                    </div>
+
+                    <div class="core-display">
+                        <div class="score-wrapper">
+                            <!-- Advanced SVG Ring -->
+                            <svg class="energy-ring" viewBox="0 0 200 200">
+                                <defs>
+                                    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="var(--ring-color-1)" />
+                                        <stop offset="100%" stop-color="var(--ring-color-2)" />
+                                    </linearGradient>
+                                    <filter id="glow">
+                                        <feGaussianBlur stdDeviation="4" result="coloredBlur" />
+                                        <feMerge>
+                                            <feMergeNode in="coloredBlur" />
+                                            <feMergeNode in="SourceGraphic" />
+                                        </feMerge>
+                                    </filter>
+                                </defs>
+                                <circle class="ring-bg" cx="100" cy="100" r="85" />
+                                <circle class="ring-fill" cx="100" cy="100" r="85" filter="url(#glow)" />
+                            </svg>
+                            <div class="score-center">
+                                <span class="score-number" id="score">50</span>
+                                <span class="score-unit">/100</span>
+                            </div>
+                        </div>
+
+                        <div class="state-badge-container">
+                            <div class="state-badge" id="state-label">Neutral</div>
+                            <div class="state-pulse"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="premium-card entity-card">
+                    <div class="card-header-slim">
+                        <span>Entity Visualization</span>
+                        <i class="ph ph-cube-transparent"></i>
+                    </div>
+                    <div class="entity-stage">
+                        <!-- Morphing gooey indicator -->
+                        <div class="gooey-container">
+                            <div id="mood-blob" class="mood-entity neutral"></div>
+                            <div class="entity-particle p1"></div>
+                            <div class="entity-particle p2"></div>
+                            <div class="entity-particle p3"></div>
+                        </div>
+                    </div>
+                    <div class="entity-description" id="indicator-desc">Equilibrium maintained.</div>
+                </div>
+            </div>
+
+            <!-- Right Column: Data & Logs -->
+            <div class="col-data">
+                <div class="premium-card chart-card">
+                    <div class="card-header">
+                        <div class="header-left">
+                            <h2>Biometric Timeline</h2>
+                            <p class="subtitle">Real-time emotional volatility mapping</p>
+                        </div>
+                        <div class="live-indicator">
+                            <div class="dot blinking"></div>
+                            <span>LIVE</span>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="scoreChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bottom-row">
+                    <div class="premium-card feed-card">
+                        <div class="card-header">
+                            <div class="header-left">
+                                <h2>Stimulus Feed</h2>
+                            </div>
+                            <div class="feed-stats">
+                                <span class="mono-badge" id="event-count">000</span>
+                            </div>
+                        </div>
+                        <div class="feed-list-wrapper">
+                            <ul class="event-feed" id="event-list">
+                                <!-- Events inject here -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="premium-card action-card">
+                        <div class="card-header-slim">
+                            <span>System Diagnostics</span>
+                            <i class="ph ph-terminal-window"></i>
+                        </div>
+                        <div class="test-arena" id="test-area">
+                            <div class="arena-bg"></div>
+                            <i class="ph ph-cursor-click arena-icon"></i>
+                            <p>Generate stimulus via rapid mouse movements or frantic clicking.</p>
+                            <div class="input-wrapper">
+                                <i class="ph ph-keyboard"></i>
+                                <input type="text" class="premium-input" placeholder="Initiate keypress bursts here...">
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="premium-btn btn-ghost" id="btn-reset">
+                                <i class="ph ph-arrow-counter-clockwise"></i>
+                                Purge Memory
+                            </button>
+                            <button class="premium-btn btn-glow" id="btn-export">
+                                <i class="ph ph-download-simple"></i>
+                                Extract Telemetry
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- UI Interaction Scripts -->
+    <script>
+        // Simple 3D tilt effect for cards
+        document.querySelectorAll('.premium-card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                const rotateX = ((y - centerY) / centerY) * -3; // max 3 deg
+                const rotateY = ((x - centerX) / centerX) * 3;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.01, 1.01, 1.01)`;
+
+                // Adjust glow origin
+                const glow = card.querySelector('.card-glow');
+                if (glow) glow.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(255,255,255,0.06) 0%, transparent 60%)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                const glow = card.querySelector('.card-glow');
+                if (glow) glow.style.background = `none`;
+            });
+        });
+    </script>
+    <script src="app.js"></script>
+</body>
+
+</html>
