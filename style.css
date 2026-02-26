@@ -12,15 +12,20 @@
     --accent: #4f46e5;
 
     /* State Gradients */
-    --grad-overstimulated: linear-gradient(135deg, #ef4444, #991b1b);
+    --grad-overstimulated: linear-gradient(135deg, #ef4444, #b91c1c);
+    /* Red */
     --grad-frustrated: linear-gradient(135deg, #f97316, #c2410c);
-    --grad-neutral: linear-gradient(135deg, #8b5cf6, #4338ca);
-    --grad-calm: linear-gradient(135deg, #0ea5e9, #0369a1);
-    --grad-focus: linear-gradient(135deg, #10b981, #047857);
+    /* Orange */
+    --grad-neutral: linear-gradient(135deg, #facc15, #a16207);
+    /* Yellow */
+    --grad-calm: linear-gradient(135deg, #10b981, #047857);
+    /* Green */
+    --grad-focus: linear-gradient(135deg, #0ea5e9, #0369a1);
+    /* Light Blue */
 
-    /* Ring Colors */
-    --ring-color-1: #8b5cf6;
-    --ring-color-2: #4338ca;
+    /* Ring Colors (Defaults to Yellow for Neutral Start) */
+    --ring-color-1: #facc15;
+    --ring-color-2: #ca8a04;
 }
 
 [data-theme="dark"] {

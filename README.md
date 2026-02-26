@@ -18,11 +18,11 @@ The core engine (`EventTracker` class) silently listens to the DOM to interpret 
 
 ### 2. Live State Engine & Mood Levels
 The `MoodEngine` class manages the state strictly between `0` and `100` (starting at `50`). The UI and color palette shift dramatically based on these thresholds:
-* **0–20 (Overstimulated)**: Aggressive reds, rapid pulsing animations.
-* **21–40 (Frustrated)**: Warning oranges, erratic morphing.
-* **41–60 (Neutral)**: Deep purples, smooth balanced morphing.
-* **61–80 (Calm)**: Serene blues, perfect slow circles.
-* **81–100 (Deep Focus)**: Emerald greens, minimized pulsing, sharp focus modes.
+* **0–20 (Overstimulated)**: Aggressive **Red** 🔴, rapid pulsing animations.
+* **21–40 (Frustrated)**: Warning **Orange** 🟠, erratic morphing.
+* **41–60 (Neutral)**: Dynamic **Yellow** 🟡, smooth balanced morphing.
+* **61–80 (Calm)**: Serene **Green** 🟢, perfect slow circles.
+* **81–100 (Deep Focus)**: Radiant **Light Blue** 🔵, minimized pulsing, sharp focus modes.
 
 ### 3. Ultra-Premium "Tournament" UI
 * **Morphing Entity Stage**: A complex, multi-layered CSS blob that acts as a living avatar of the user's mood. It spins, breathes, and morphs uniquely for every emotional state, accompanied by floating CSS particles.
@@ -31,7 +31,7 @@ The `MoodEngine` class manages the state strictly between `0` and `100` (startin
 
 ### 4. Pro-Level Analytics & Extras
 * **Real-time Charting**: Integrates `Chart.js` with borderless gridlines and glowing tooltips to map emotional volatility continuously. 
-* **AI Neural Trend Prediction**: A custom algorithm calculates the velocity of recent impacts (the last 5 events) to predict whether the trajectory is stable, improving, or warning of imminent volatility.
+* **Advanced AI Mood Prediction**: A sophisticated weighted moving average algorithm that analyzes score velocity, frequency, and intensity of stimuli. It predicts the **exact Next Mood State** (e.g., "Next Outcome: Calm") along with a dynamically calculated **Confidence Score (%)**.
 * **Telemetry Extraction**: Export the entire session's event history (with exact IDs, timestamps, and impacts) instantly to a `.json` file.
 * **Adaptive Theme Engine**: Instantly toggle between the deep space Dark Mode and a crisp, professional Light Mode.
 

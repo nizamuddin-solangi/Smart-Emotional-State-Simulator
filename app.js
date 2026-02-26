@@ -59,17 +59,43 @@ class MoodEngine {
         this.notify();
     }
 
-    predictNextScore() {
-        if (this.events.length < 3) return this.score;
-        // Simple linear momentum based on last 5 events
+    predictNextMood() {
+        if (this.events.length < 5) return { score: this.score, confidence: 50, label: 'Stable' };
+
+        // Use a simple weighted moving average of impacts
+        // Newer events have more weight (0.4 for most recent down to 0.1)
+        const weights = [0.4, 0.25, 0.15, 0.1, 0.1];
+        let weightedImpact = 0;
         let recentEvents = this.events.slice(0, 5);
-        let netImpact = recentEvents.reduce((sum, e) => sum + e.impact, 0);
 
-        // Velocity of change
-        let velocity = netImpact / recentEvents.length;
+        recentEvents.forEach((event, i) => {
+            weightedImpact += event.impact * (weights[i] || 0.05);
+        });
 
-        // Predicted next score
-        return clamp(Math.round(this.score + velocity), 0, 100);
+        // Consider the frequency (time between last 5 events)
+        const timeSpan = (this.events[0].timestamp - this.events[4].timestamp) || 1000;
+        const frequencyMultiplier = clamp(10000 / timeSpan, 0.5, 3.0);
+
+        const prediction = clamp(this.score + (weightedImpact * frequencyMultiplier), 0, 100);
+
+        // Confidence drops if we have very high volatility or very few events
+        let volatility = recentEvents.reduce((acc, ev) => acc + Math.abs(ev.impact), 0) / 5;
+        const confidence = clamp(90 - (volatility * 2) - (this.events.length < 10 ? 20 : 0), 30, 98);
+
+        // Helper to get state from score (reusing logic or hardcoding simplified version)
+        const getLabel = (s) => {
+            if (s <= 20) return 'Overstimulated';
+            if (s <= 40) return 'Frustrated';
+            if (s <= 60) return 'Neutral';
+            if (s <= 80) return 'Calm';
+            return 'Deep Focus';
+        };
+
+        return {
+            score: Math.round(prediction),
+            confidence: Math.round(confidence),
+            label: getLabel(prediction)
+        };
     }
 }
 
@@ -213,6 +239,8 @@ class EventTracker {
 
     startTimers() {
         this.resetIdleTimer();
+
+        if (this.calmTimer) clearInterval(this.calmTimer);
 
         // Calm timer evaluates every 10 seconds
         this.calmTimer = setInterval(() => {
@@ -409,16 +437,15 @@ class UIController {
         // Color transition logic for ring
         this.progressRing.style.stroke = `url(#ringGrad)`;
 
-        // Update gradient stops for ring based on state color
         const gradStops = document.querySelectorAll('#ringGrad stop');
         let c1 = `var(--mood-${state.class})`; // Fallback pseudo logic
         let c2 = c1;
 
-        if (state.class === 'focus') { c1 = '#10b981'; c2 = '#047857'; }
-        if (state.class === 'calm') { c1 = '#0ea5e9'; c2 = '#0369a1'; }
-        if (state.class === 'neutral') { c1 = '#8b5cf6'; c2 = '#4338ca'; }
-        if (state.class === 'frustrated') { c1 = '#f97316'; c2 = '#c2410c'; }
-        if (state.class === 'overstimulated') { c1 = '#ef4444'; c2 = '#991b1b'; }
+        if (state.class === 'focus') { c1 = '#0ea5e9'; c2 = '#0284c7'; } // Light Blue
+        if (state.class === 'calm') { c1 = '#10b981'; c2 = '#059669'; } // Green
+        if (state.class === 'neutral') { c1 = '#eab308'; c2 = '#ca8a04'; } // Yellow
+        if (state.class === 'frustrated') { c1 = '#f97316'; c2 = '#ea580c'; } // Orange
+        if (state.class === 'overstimulated') { c1 = '#ef4444'; c2 = '#dc2626'; } // Red
 
         document.documentElement.style.setProperty('--ring-color-1', c1);
         document.documentElement.style.setProperty('--ring-color-2', c2);
@@ -430,21 +457,27 @@ class UIController {
         this.renderEventLog(allEvents.slice(0, 10)); // just show last 10 in UI
 
         // AI Prediction Update
-        const predictedNext = this.engine.predictNextScore();
+        const prediction = this.engine.predictNextMood();
         const predText = this.aiPredictionEl.querySelector('.text');
 
-        if (predictedNext > score + 5) {
-            predText.innerText = `Stable Trajectory (${predictedNext})`;
-            predText.style.color = '#10b981';
-            this.aiPredictionEl.querySelector('.spark-icon').style.color = '#10b981';
-        } else if (predictedNext < score - 5) {
-            predText.innerText = `Volatility Imminent (${predictedNext})`;
-            predText.style.color = '#ef4444';
-            this.aiPredictionEl.querySelector('.spark-icon').style.color = '#ef4444';
+        if (allEvents.length < 5) {
+            predText.innerText = 'Analyzing Biometrics...';
+            return;
+        }
+
+        const moodClass = prediction.label.toLowerCase().replace(' ', '');
+        predText.innerHTML = `Next Outcome: <span style="font-weight:700; color:var(--grad-${moodClass})">${prediction.label}</span> (${prediction.confidence}% Conf.)`;
+
+        // Pulse the icon if confidence is high
+        const spark = this.aiPredictionEl.querySelector('.spark-icon');
+        spark.style.animation = prediction.confidence > 80 ? 'pulse 0.5s infinite' : 'pulse 2s infinite';
+
+        if (prediction.score > score + 5) {
+            this.aiPredictionEl.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+        } else if (prediction.score < score - 5) {
+            this.aiPredictionEl.style.borderColor = 'rgba(239, 68, 68, 0.4)';
         } else {
-            predText.innerText = `Equilibrium Holding (${predictedNext})`;
-            predText.style.color = 'var(--text-secondary)';
-            this.aiPredictionEl.querySelector('.spark-icon').style.color = 'var(--accent)';
+            this.aiPredictionEl.style.borderColor = 'var(--surface-border)';
         }
     }
 
